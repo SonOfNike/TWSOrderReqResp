@@ -14,14 +14,6 @@ void ReqEngine::startUp(EClientSocket* client, OrderId _nextOrderId){
 
     mSymIDManager->startUp();
     mShmemManager->startUp();
-
-    Contract contract;
-    contract.symbol = "AAPL";
-    contract.secType = "STK";
-    contract.currency = "USD";
-    contract.exchange = "SMART";
-
-    mClient->reqContractDetails(100, contract);
 }
 
 void ReqEngine::shutDown(){
@@ -48,6 +40,7 @@ void ReqEngine::processReq(){
         contract.symbol = mSymIDManager->getTicker(currentReq.m_symbolId);
         contract.secType = "STK";
         contract.currency = "USD";
+        contract.exchange = "SMART";
 
         Order order;
         order.totalQuantity = DecimalFunctions::doubleToDecimal(double(currentReq.m_order_quant)); // Using the Intel library
@@ -62,17 +55,25 @@ void ReqEngine::processReq(){
         order.transmit = true;
 
         switch(currentReq.m_order_type){
-            case order_type::VISIBLEARCA:
-                contract.exchange = "ARCA";
+            case order_type::VISIBLESMART:
                 order.hidden = false;
                 break;
-            case order_type::VISIBLENYSE:
-                contract.exchange = "NYSE";
-                order.hidden = false;
-                break;
-            case order_type::HIDDENNASD:
-                contract.exchange = "NASDAQ";
+            case order_type::HIDDENSMART:
                 order.hidden = true;
+                break;
+            case order_type::NYSEVISIBLESMART:
+                contract.primaryExchange = "NYSE";
+                order.hidden = false;
+                break;
+            case order_type::SMARTIOC:
+                order.tif = "IOC";
+                order.hidden = false;
+                break;
+            case order_type::NYSEMOC:
+                contract.primaryExchange = "NYSE";
+                contract.exchange = "NYSE";
+                order.orderType = "MOC";
+                order.hidden = false;
                 break;
         }
 
@@ -105,14 +106,13 @@ void ReqEngine::processReq(){
 
         std::lock_guard<std::mutex> lock(mShmemManager->mapMutex);
         mShmemManager->tws_id_to_sym_and_order_ids[new_id] = new_obj;
-
-        std::cout << "Order sent to IB Gateway" << std::endl;
     }
     else if(currentReq.m_type == req_type::MODORDER){
         Contract contract;
         contract.symbol = mSymIDManager->getTicker(currentReq.m_symbolId);
         contract.secType = "STK";
         contract.currency = "USD";
+        contract.exchange = "SMART";
 
         // exchange values: NYSE, AMEX, ISLAND (NASDAQ), ARCA, BATS, IEX, EDGEA, SMART
 
@@ -133,17 +133,15 @@ void ReqEngine::processReq(){
         //order.displaySize = 
 
         switch(currentReq.m_order_type){
-            case order_type::VISIBLEARCA:
-                contract.exchange = "ARCA";
+            case order_type::VISIBLESMART:
                 order.hidden = false;
                 break;
-            case order_type::VISIBLENYSE:
-                contract.exchange = "NYSE";
-                order.hidden = false;
-                break;
-            case order_type::HIDDENNASD:
-                contract.exchange = "NASDAQ";
+            case order_type::HIDDENSMART:
                 order.hidden = true;
+                break;
+            case order_type::NYSEVISIBLESMART:
+                contract.primaryExchange = "NYSE";
+                order.hidden = false;
                 break;
         }
 
@@ -163,7 +161,6 @@ void ReqEngine::processReq(){
         if(orderid_to_tws_id.find(currentReq.m_order_id) != orderid_to_tws_id.end()){
             OrderCancel oc;
             mClient->cancelOrder(orderid_to_tws_id[currentReq.m_order_id], oc);
-            std::cout << "Cancel sent to IB Gateway" << std::endl;
         }
     }
     else if(currentReq.m_type == req_type::GETETB){

@@ -18,7 +18,7 @@ int main() {
     client.setConnectOptions("+PACEAPI");
     // 2. Connect to the Gateway (Default Paper Port: 4002)
     // Client ID can be any unique integer for this connection
-    if (!client.eConnect("127.0.0.1", 7497, 999, false)) {
+    if (!client.eConnect("127.0.0.1", 7496, 999, false)) {
         std::cerr << "Failed to connect to IB Gateway" << std::endl;
         return -1;
     }

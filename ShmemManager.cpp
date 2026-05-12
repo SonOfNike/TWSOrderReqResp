@@ -19,7 +19,7 @@ void ShmemManager::startUp(){
     size_t shm_size = sizeof(ReqShmem);
 
     // Create or open the shared memory object
-    shm_fd = shm_open(REQ_shm_name, O_RDWR, 0666);
+    shm_fd = shm_open(IBREQ_shm_name, O_RDWR, 0666);
     if (shm_fd == -1) {
         perror("shm_open");
     }
@@ -42,7 +42,7 @@ void ShmemManager::startUp(){
     shm_size = sizeof(ErrorShmem);
 
     // Create or open the shared memory object
-    shm_fd = shm_open(ERROR_shm_name, O_RDWR, 0666);
+    shm_fd = shm_open(IBERROR_shm_name, O_RDWR, 0666);
     if (shm_fd == -1) {
         perror("shm_open");
     }
@@ -62,7 +62,7 @@ void ShmemManager::startUp(){
     shm_size = sizeof(RespShmem);
 
     // Create or open the shared memory object
-    shm_fd = shm_open(RESP_shm_name, O_RDWR, 0666);
+    shm_fd = shm_open(IBRESP_shm_name, O_RDWR, 0666);
     if (shm_fd == -1) {
         perror("shm_open");
     }

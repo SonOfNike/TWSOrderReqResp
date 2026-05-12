@@ -27,8 +27,6 @@ public:
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_order_id;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
-
-            std::cout << "Got CANCEL CONFIRM from gateway" << std::endl;
         }
         else if(_order_state.status == "Inactive") {
             currentResponse.clear();
@@ -38,8 +36,6 @@ public:
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_order_id;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
-
-            std::cout << "Got ORDER REJECT from gateway" << std::endl;
         }
         else if(_order_state.status == "Submitted") {
             currentResponse.clear();
@@ -51,8 +47,6 @@ public:
             currentResponse.m_resp_quant = order.totalQuantity;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
-
-            std::cout << "Got ORDER CONFIRM from gateway" << std::endl;
         }
     }
 
@@ -70,8 +64,6 @@ public:
         else currentResponse.m_side = side::SELL;
 
         ShmemManager::getInstance()->write_resp(currentResponse);
-
-        std::cout << "Got TRADE from gateway" << std::endl;
     }
 
     // 3. Mandatory error handling
@@ -85,10 +77,9 @@ public:
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
-
-            std::cout << "Got ORDER REJECT from gateway" << std::endl;
+            return;
         } 
-        else if (errorCode == 135 || errorCode == 161) {
+        else if (errorCode == 135 || errorCode == 161 || errorCode == 10148 || errorCode == 10147) {
             // Handle CANCEL REJECTION (e.g., Order already filled)
             currentResponse.clear();
             currentResponse.m_type = resp_type::CANCEL_REJECT;
@@ -97,10 +88,9 @@ public:
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
-
-            std::cout << "Got CANCEL REJECT from gateway" << std::endl;
+            return;
         }
-        else if (errorCode == 110) {
+        else if (errorCode == 110 || errorCode == 104) {
             // Handle CANCEL REJECTION (e.g., Order already filled)
             currentResponse.clear();
             currentResponse.m_type = resp_type::MOD_REJECT;
@@ -109,6 +99,7 @@ public:
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
             ShmemManager::getInstance()->write_resp(currentResponse);
+            return;
         }
         else if (errorCode == 202) {
             currentResponse.clear();
@@ -119,7 +110,6 @@ public:
 
             ShmemManager::getInstance()->write_resp(currentResponse);
 
-            std::cout << "Got CANCEL CONFIRM from gateway" << std::endl;
             return;
         }
 
