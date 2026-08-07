@@ -17,10 +17,8 @@ struct SymIdOrderId {
 class ShmemManager {
 private:
     ReqShmem* req_shmem = nullptr;
-    int32_t next_req_read_index = 0;
-    int32_t next_req_read_page = 0;
-
-    ErrorShmem* error_shmem = nullptr;
+    int32_t next_req_read_index[TRADE_WTHREADS];
+    int32_t next_req_read_page[TRADE_WTHREADS];
 
     RespShmem* resp_shmem = nullptr;
 
@@ -34,8 +32,7 @@ public:
     static ShmemManager* getInstance();
     void startUp();
     void shutDown();
-    bool gotReq();
-    void getReq(Request& newReq);
-    void pushError(const Response& newError);
-    void write_resp(const Response& _response);
+    bool gotReq(const int& index);
+    void getReq(Request& newReq, const int& index);
+    void write_resp(const Response& _response, const int& index);
 };

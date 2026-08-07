@@ -26,14 +26,16 @@ void ReqEngine::shutDown(){
 
 void ReqEngine::run(){
     while(true){
-        if(mShmemManager->gotReq()){
-            processReq();
+        for(int i = 0; i < TRADE_WTHREADS; i++){
+            if(mShmemManager->gotReq(i)){
+                processReq(i);
+            }
         }
     }
 }
 
-void ReqEngine::processReq(){
-    mShmemManager->getReq(currentReq);
+void ReqEngine::processReq(const int& index){
+    mShmemManager->getReq(currentReq, index);
 
     if(currentReq.m_type == req_type::NEWORDER){
         Contract contract;

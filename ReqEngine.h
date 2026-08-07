@@ -27,6 +27,6 @@ public:
     void startUp(EClientSocket* client, OrderId start_id);
     void shutDown();
     void run();
-    void processReq();
+    void processReq(const int& index);
     OrderId getOrderId();
 };

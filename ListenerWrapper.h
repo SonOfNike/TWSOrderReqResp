@@ -26,7 +26,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
         }
         else if(_order_state.status == "Inactive") {
             currentResponse.clear();
@@ -35,7 +35,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[orderId].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
         }
         else if(_order_state.status == "Submitted") {
             currentResponse.clear();
@@ -46,7 +46,7 @@ public:
             currentResponse.m_resp_price = Price(order.lmtPrice * DOLLAR);
             currentResponse.m_resp_quant = order.totalQuantity;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
         }
     }
 
@@ -63,7 +63,7 @@ public:
         if(execution.side == "BOT") currentResponse.m_side = side::BUY;
         else currentResponse.m_side = side::SELL;
 
-        ShmemManager::getInstance()->write_resp(currentResponse);
+        ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
     }
 
     // 3. Mandatory error handling
@@ -76,7 +76,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
             return;
         } 
         else if (errorCode == 135 || errorCode == 161 || errorCode == 10148 || errorCode == 10147) {
@@ -87,7 +87,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
             return;
         }
         else if (errorCode == 110 || errorCode == 104) {
@@ -98,7 +98,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
             return;
         }
         else if (errorCode == 202) {
@@ -108,7 +108,7 @@ public:
             currentResponse.m_symbolId = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_sym_id;
             currentResponse.m_order_id = ShmemManager::getInstance()->tws_id_to_sym_and_order_ids[id].m_order_id;
 
-            ShmemManager::getInstance()->write_resp(currentResponse);
+            ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
 
             return;
         }
@@ -125,7 +125,7 @@ public:
                 currentResponse.m_symbolId = tickerId;
                 currentResponse.m_resp_quant = 1;
 
-                ShmemManager::getInstance()->write_resp(currentResponse);
+                ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
 
                 std::cout << "Got ETB from gateway" << std::endl;
             } 
@@ -135,7 +135,7 @@ public:
                 currentResponse.m_symbolId = tickerId;
                 currentResponse.m_resp_quant = 0;
 
-                ShmemManager::getInstance()->write_resp(currentResponse);
+                ShmemManager::getInstance()->write_resp(currentResponse, currentResponse.m_symbolId % TRADE_WTHREADS);
 
                 std::cout << "Got Not ETB from gateway" << std::endl;
             }
